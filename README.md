@@ -4,8 +4,8 @@ Self-hosted сервисы в Docker Compose: проверенные приме�
 
 | Сервис | Что внутри | Статья |
 |---|---|---|
-| [`n8n/`](n8n/) | n8n с PostgreSQL 18 и task runner, HTTPS через Caddy | [n8n на своём сервере](https://serverplace.ru/self-hosted/n8n/) |
-| [`nextcloud/`](nextcloud/) | Nextcloud 35 с PostgreSQL 18, Redis и cron, HTTPS через Caddy, бэкап | [Nextcloud на своём сервере](https://serverplace.ru/self-hosted/nextcloud/) |
+| [`n8n/`](n8n/) | n8n с PostgreSQL 18 и task runner, HTTPS через Caddy | [n8n: автоматизация на своём сервере](https://serverplace.ru/self-hosted/n8n/) |
+| [`nextcloud/`](nextcloud/) | Nextcloud 35 с PostgreSQL 18, Redis и cron, HTTPS через Caddy, бэкап | [Nextcloud: своё облако на VPS](https://serverplace.ru/self-hosted/nextcloud/) |
 
 ## Архитектура
 

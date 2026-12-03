@@ -5,8 +5,11 @@ Self-hosted сервисы в Docker Compose: проверенные приме�
 | Сервис | Что внутри | Статья |
 |---|---|---|
 | [`n8n/`](n8n/) | n8n с PostgreSQL 18 и task runner, HTTPS через Caddy | [n8n на своём сервере](https://serverplace.ru/self-hosted/n8n/) |
+| [`nextcloud/`](nextcloud/) | Nextcloud 35 с PostgreSQL 18, Redis и cron, HTTPS через Caddy, бэкап | [Nextcloud на своём сервере](https://serverplace.ru/self-hosted/nextcloud/) |
 
 ## Архитектура
+
+### n8n
 
 ```
 Интернет
@@ -19,6 +22,24 @@ n8n ────────────────── 127.0.0.1:5678 на �
    |  5679 (task broker)         |  postgres:5432
    v                             v
 n8n-runner                    postgres (PostgreSQL 18), том db_storage
+```
+
+### Nextcloud
+
+```
+Интернет
+   |  HTTPS :443
+   v
+caddy ──────────────── только с compose.https.yml
+   |  reverse_proxy app:80
+   v
+app (Nextcloud + Apache) ── 127.0.0.1:8080 на хосте, том nextcloud
+   |  postgres:5432        |  redis:6379
+   v                       v
+db (PostgreSQL 18)       redis (кэш и блокировки)
+том db
+
+cron ── тот же образ, /cron.sh, общий том nextcloud
 ```
 
 ## Как пользоваться

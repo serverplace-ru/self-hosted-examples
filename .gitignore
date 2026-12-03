@@ -1,3 +1,5 @@
 .env
 *.sql
 *.dump
+backup/
+*.tar.gz

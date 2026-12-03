@@ -1,0 +1,28 @@
+services:
+  app:
+    environment:
+      - OVERWRITEPROTOCOL=https
+      - APACHE_DISABLE_REWRITE_IP=1
+      - TRUSTED_PROXIES=172.16.0.0/12
+    volumes:
+      - ./hsts.conf:/etc/apache2/conf-enabled/hsts.conf:ro
+
+  caddy:
+    image: caddy:2.11.9-alpine
+    restart: always
+    depends_on:
+      - app
+    environment:
+      - NEXTCLOUD_DOMAIN=${NEXTCLOUD_DOMAIN}
+    ports:
+      - 80:80
+      - 443:443
+      - 443:443/udp
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

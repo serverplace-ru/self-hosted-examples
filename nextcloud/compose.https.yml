@@ -3,6 +3,8 @@ services:
     environment:
       - OVERWRITEPROTOCOL=https
       - APACHE_DISABLE_REWRITE_IP=1
+      # широкий диапазон: доверяет и соседним контейнерам, и запросам с хоста на 127.0.0.1:8080;
+      # на общем сервере сузьте до адреса Caddy
       - TRUSTED_PROXIES=172.16.0.0/12
     volumes:
       - ./hsts.conf:/etc/apache2/conf-enabled/hsts.conf:ro

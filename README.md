@@ -6,6 +6,7 @@ Self-hosted сервисы в Docker Compose: проверенные приме�
 |---|---|---|
 | [`n8n/`](n8n/) | n8n с PostgreSQL 18 и task runner, HTTPS через Caddy | [n8n: автоматизация на своём сервере](https://serverplace.ru/self-hosted/n8n/) |
 | [`nextcloud/`](nextcloud/) | Nextcloud 35 с PostgreSQL 18, Redis и cron, HTTPS через Caddy, бэкап | [Nextcloud: своё облако на VPS](https://serverplace.ru/self-hosted/nextcloud/) |
+| [`postiz/`](postiz/) | Postiz с Temporal и Caddy, Telegram и отдельный Dockerfile для текстового ИИ-агента | [Postiz: автопостинг в соцсети на своём сервере](https://serverplace.ru/self-hosted/postiz/) |
 
 ## Архитектура
 

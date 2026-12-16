@@ -1,0 +1,103 @@
+x-service: &base
+  restart: unless-stopped
+  logging:
+    driver: local
+    options: {max-size: 10m, max-file: "3"}
+
+x-health: &health
+  interval: 10s
+  timeout: 5s
+  retries: 12
+
+services:
+  postiz:
+    <<: *base
+    image: ghcr.io/gitroomhq/postiz-app:v2.26.4
+    environment:
+      MAIN_URL: ${POSTIZ_URL:?}
+      FRONTEND_URL: ${POSTIZ_URL:?}
+      NEXT_PUBLIC_BACKEND_URL: ${POSTIZ_URL:?}/api
+      BACKEND_INTERNAL_URL: http://localhost:3000
+      JWT_SECRET: ${JWT_SECRET:?}
+      ENCRYPTION_PROVIDER: local
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:?}
+      DATABASE_URL: postgresql://postiz:${PG_PASSWORD:?}@db:5432/postiz
+      REDIS_URL: redis://cache:6379
+      TEMPORAL_ADDRESS: temporal:7233
+      IS_GENERAL: "true"
+      TELEGRAM_BOT_NAME: ${TELEGRAM_BOT_NAME:-}
+      TELEGRAM_TOKEN: ${TELEGRAM_TOKEN:-}
+      DISABLE_REGISTRATION: "true"
+      RUN_CRON: "true"
+      STORAGE_PROVIDER: local
+      UPLOAD_DIRECTORY: /uploads
+      NEXT_PUBLIC_UPLOAD_DIRECTORY: /uploads
+    volumes:
+      - ./state/config:/config
+      - ./state/uploads:/uploads
+    depends_on:
+      db: {condition: service_healthy}
+      cache: {condition: service_healthy}
+      temporal: {condition: service_healthy}
+    healthcheck:
+      <<: *health
+      start_period: 120s
+      test: ["CMD", "node", "-e", "Promise.all(['/', '/api/auth/can-register'].map(p=>fetch('http://127.0.0.1:5000'+p,{redirect:'manual'}))).then(([ui,api])=>process.exit(ui.status<400&&api.ok?0:1))"]
+  db:
+    <<: *base
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: postiz
+      POSTGRES_PASSWORD: ${PG_PASSWORD:?}
+    volumes:
+      - ./state/db:/var/lib/postgresql/data
+    healthcheck:
+      <<: *health
+      test: ["CMD", "pg_isready", "-U", "postiz"]
+  cache:
+    <<: *base
+    image: redis:7.2-alpine
+    command: redis-server --appendonly yes
+    volumes:
+      - ./state/cache:/data
+    healthcheck:
+      <<: *health
+      test: ["CMD", "redis-cli", "ping"]
+  temporal-db:
+    <<: *base
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: temporal
+      POSTGRES_PASSWORD: ${TEMP_PASSWORD:?}
+    volumes:
+      - ./state/temporal-db:/var/lib/postgresql/data
+    healthcheck:
+      <<: *health
+      test: ["CMD", "pg_isready", "-U", "temporal"]
+  temporal:
+    <<: *base
+    image: temporalio/auto-setup:1.28.1
+    depends_on:
+      temporal-db: {condition: service_healthy}
+    environment:
+      DB: postgres12
+      DB_PORT: "5432"
+      POSTGRES_USER: temporal
+      POSTGRES_PWD: ${TEMP_PASSWORD:?}
+      POSTGRES_SEEDS: temporal-db
+      ENABLE_ES: "false"
+      SKIP_ADD_CUSTOM_SEARCH_ATTRIBUTES: "true"
+      TEMPORAL_NAMESPACE: default
+      GOMEMLIMIT: 384MiB
+    healthcheck:
+      <<: *health
+      test: ["CMD", "temporal", "operator", "cluster", "health", "--address", "temporal:7233"]
+
+  caddy:
+    <<: *base
+    image: caddy:2.11.9
+    ports:
+      - "127.0.0.1:${HTTPS_PORT:-18443}:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./state/caddy:/data

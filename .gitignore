@@ -3,3 +3,5 @@
 *.dump
 backup/
 *.tar.gz
+/postiz/state/
+/postiz/root.crt

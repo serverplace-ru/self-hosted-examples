@@ -1,0 +1,9 @@
+services:
+  postiz:
+    image: local/postiz-agent:v2.26.4-1
+    build: ./agent-image
+    pull_policy: never
+    environment:
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:?}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:?}
+      POSTIZ_AGENT_MODEL: ${POSTIZ_AGENT_MODEL:?}

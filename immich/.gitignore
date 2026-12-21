@@ -1,0 +1,6 @@
+.env
+library/
+cache/
+postgres/
+*.gz
+*.key
